@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="tl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Completesolution Pharmacy - Dashboard</title>
+    <style>
+        /* --- Premium System Theme --- */
+        :root {
+            --primary-blue: #1a36c9;
+            --primary-red: #e32626;
+            --bg-color: #eef2f5;
+            --panel-bg: #ffffff;
+            --text-main: #2c3e50;
+            --text-light: #7f8c8d;
+            --border-color: #d1d9e0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        /* --- Header Section --- */
+        .header {
+            background-color: var(--panel-bg);
+            width: 100%;
+            padding: 20px 40px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            border-bottom: 4px solid var(--primary-blue);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-sizing: border-box;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo-replica {
+            font-family: 'Times New Roman', Times, serif;
+            text-align: left;
+        }
+
+        .logo-blue { color: var(--primary-blue); font-size: 2.2rem; font-weight: bold; margin: 0; letter-spacing: 1px; }
+        .logo-line { height: 3px; background-color: var(--primary-blue); margin: 2px 0; width: 100%; }
+        .logo-red { color: var(--primary-red); font-size: 1.8rem; font-weight: bold; margin: 0; letter-spacing: 1px; }
+        .logo-tagline {
+            font-family: 'Segoe UI', sans-serif;
+            font-style: italic;
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: #555;
+            margin-top: 5px;
+        }
+
+        /* Live Time Module */
+        .system-clock {
+            background: #f8fafd;
+            border: 1px solid var(--border-color);
+            padding: 10px 20px;
+            border-radius: 6px;
+            text-align: right;
+        }
+        .clock-time { color: var(--primary-blue); font-size: 1.2rem; font-weight: bold; }
+        .clock-date { color: var(--text-light); font-size: 0.85rem; text-transform: uppercase; font-weight: 600; }
+
+        /* --- Main Dashboard Container --- */
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            padding: 30px 20px;
+            box-sizing: border-box;
+        }
+
+        .dashboard-panel {
+            background: var(--panel-bg);
+            border-radius: 8px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.08);
+            border: 1px solid var(--border-color);
+            padding: 25px;
+        }
+
+        /* --- Search Bar (Fixed Overlay) --- */
+        .search-container {
+            position: relative;
+            margin-bottom: 20px;
+            width: 100%;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 16px 20px 16px 50px; /* 50px padding-left para hindi pumatong sa icon */
+            font-size: 1.05rem;
+            color: var(--text-main);
+            border: 2px solid var(--border-color);
+            border-radius: 6px;
+            outline: none;
+            box-sizing: border-box;
+            background-color: #fcfcfc;
+            transition: all 0.2s ease;
+        }
+
+        .search-input:focus {
+            border-color: var(--primary-blue);
+            background-color: #ffffff;
+            box-shadow: 0 0 0 4px rgba(26, 54, 201, 0.1);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #95a5a6;
+            width: 20px;
+            height: 20px;
+            pointer-events: none; /* Para ma-click pa rin ang text area kahit matapat ang mouse sa icon */
+        }
+
+        /* --- Structured Table --- */
+        .table-wrapper {
+            max-height: 550px; /* Ito ang pipigil sa sobrang haba na table */
+            overflow-y: auto;
+            overflow-x: auto;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            background: #ffffff;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        /* Sticky Header para hindi mawala pag nag scroll */
+        thead th {
+            position: sticky;
+            top: 0;
+            background-color: var(--primary-blue);
+            color: #ffffff;
+            padding: 15px 20px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            z-index: 10;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        td {
+            padding: 14px 20px;
+            border-bottom: 1px solid #edf2f7;
+            font-size: 0.95rem;
+            color: var(--text-main);
+        }
+
+        /* Alternating row colors para hindi boring at madaling basahin */
+        tbody tr:nth-child(even) { background-color: #f8fafc; }
+        tbody tr:hover { background-color: #eef2fb; }
+
+        /* --- Status & Loading --- */
+        .status-message {
+            text-align: center;
+            padding: 40px;
+            color: var(--text-light);
+            font-size: 1.1rem;
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 30px;
+            height: 30px;
+            border: 3px solid rgba(26, 54, 201, 0.2);
+            border-top: 3px solid var(--primary-blue);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 10px;
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 30px;
+            color: var(--primary-red);
+            font-weight: bold;
+            display: none;
+            background: #fff5f5;
+            border-radius: 6px;
+            margin-top: 20px;
+            border: 1px solid #fed7d7;
+        }
+
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        /* Mobile Adjustments */
+        @media (max-width: 768px) {
+            .header { flex-direction: column; text-align: center; padding: 15px; gap: 15px; }
+            .logo-replica { text-align: center; }
+            .system-clock { width: 100%; text-align: center; }
+            .dashboard-panel { padding: 15px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header / Logo & Live Clock -->
+    <header class="header">
+        <div class="logo-replica">
+            <h1 class="logo-blue">Completesolution</h1>
+            <div class="logo-line"></div>
+            <h2 class="logo-red">Pharmacy</h2>
+            <p class="logo-tagline">Integrated approach to healthcare management</p>
+        </div>
+        <div class="system-clock">
+            <div class="clock-time" id="liveTime">00:00:00 AM</div>
+            <div class="clock-date" id="liveDate">Loading date...</div>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="dashboard-panel">
+            
+            <!-- Fixed Search Bar -->
+            <div class="search-container">
+                <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+                <input type="text" id="searchInput" class="search-input" placeholder="Maghanap ng pangalan ng gamot, brand, o dosage..." onkeyup="filterTable()">
+            </div>
+
+            <!-- Scrollable Table Area -->
+            <div class="table-wrapper">
+                <div id="loading" class="status-message">
+                    <div class="spinner"></div><br>
+                    Kinukuha ang pinakabagong pricelist mula sa database...
+                </div>
+                
+                <table id="pricelistTable" style="display: none;">
+                    <thead id="tableHead">
+                        <!-- Headers will be injected here -->
+                    </thead>
+                    <tbody id="tableBody">
+                        <!-- Data will be injected here -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- No Results Alert -->
+            <div id="noResults" class="no-results">
+                Walang nahanap na tugma sa iyong hinahanap. Subukan ang ibang keyword.
+            </div>
+
+        </div>
+    </main>
+
+    <script>
+        // --- 1. Live System Clock Logic ---
+        function updateClock() {
+            const now = new Date();
+            const timeOptions = { hour: 'numeric', minute: '2-digit', second: '2-digit', hour12: true };
+            const dateOptions = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            
+            document.getElementById('liveTime').textContent = now.toLocaleTimeString('en-PH', timeOptions);
+            document.getElementById('liveDate').textContent = now.toLocaleDateString('en-PH', dateOptions);
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+
+        // --- 2. Google Sheet Fetch Logic ---
+        const sheetId = '1JhcEn9kmZ7cNkVvkDmoRWp9k0nb715q4';
+        const url = `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:json&headers=1`;
+
+        window.onload = () => {
+            fetch(url)
+                .then(response => response.text())
+                .then(text => {
+                    const jsonString = text.substring(47).slice(0, -2);
+                    const json = JSON.parse(jsonString);
+                    buildTable(json.table);
+                })
+                .catch(error => {
+                    document.getElementById('loading').innerHTML = '<span style="color:red;">Error sa koneksyon. Hindi makuha ang data mula sa Google Drive.</span>';
+                });
+        };
+
+        // --- 3. Build Table (SMART FILTERING PARA SA BLANKS) ---
+        function buildTable(data) {
+            const tableHead = document.getElementById('tableHead');
+            const tableBody = document.getElementById('tableBody');
+            
+            // Hahanapin ng code na ito kung pang-ilang column ang huling may laman
+            let maxColIndex = 0;
+            
+            // Check headers
+            data.cols.forEach((col, i) => {
+                if(col.label && col.label.trim() !== '') maxColIndex = Math.max(maxColIndex, i);
+            });
+            // Check data rows
+            data.rows.forEach(row => {
+                if(row.c) {
+                    row.c.forEach((cell, i) => {
+                        if(cell && cell.v != null && String(cell.v).trim() !== '') {
+                            maxColIndex = Math.max(maxColIndex, i);
+                        }
+                    });
+                }
+            });
+
+            let totalCols = maxColIndex + 1; // Ito ang exact number ng columns na gagamitin natin
+
+            // BUUIN ANG HEADERS
+            let headerHTML = '<tr>';
+            for (let i = 0; i < totalCols; i++) {
+                let label = (data.cols[i] && data.cols[i].label) ? data.cols[i].label : '';
+                headerHTML += `<th>${label}</th>`;
+            }
+            headerHTML += '</tr>';
+            tableHead.innerHTML = headerHTML;
+
+            // BUUIN ANG DATA ROWS
+            let rowsHTML = '';
+            data.rows.forEach(row => {
+                let trHTML = '<tr>';
+                let hasRealData = false;
+                
+                for (let i = 0; i < totalCols; i++) {
+                    let cell = row.c ? row.c[i] : null;
+                    
+                    // Gamitin ang formatted value (f) kung meron, kung wala gamitin ang raw value (v)
+                    let cellValue = '';
+                    if (cell != null) {
+                        if (cell.f != null) {
+                            cellValue = cell.f;
+                        } else if (cell.v != null) {
+                            cellValue = cell.v;
+                        }
+                    }
+                    
+                    if (String(cellValue).trim() !== '') {
+                        hasRealData = true;
+                    }
+                    trHTML += `<td>${cellValue}</td>`;
+                }
+                trHTML += '</tr>';
+                
+                // I-save lang ang row kapag may nahanap tayong laman (tanggalin ang blangko)
+                if (hasRealData) {
+                    rowsHTML += trHTML;
+                }
+            });
+
+            tableBody.innerHTML = rowsHTML;
+
+            // Alisin ang loading text at ipakita na ang table
+            document.getElementById('loading').style.display = 'none';
+            document.getElementById('pricelistTable').style.display = 'table';
+        }
+
+        // --- 4. Live Search Filter Logic ---
+        function filterTable() {
+            const input = document.getElementById("searchInput");
+            const filter = input.value.toLowerCase();
+            const tableBody = document.getElementById("tableBody");
+            // Kukunin lang nito ang rows sa loob ng <tbody> para hindi madamay ang Header
+            const tr = tableBody.getElementsByTagName("tr"); 
+            let visibleCount = 0;
+
+            for (let i = 0; i < tr.length; i++) {
+                const rowText = tr[i].textContent || tr[i].innerText;
+                
+                if (rowText.toLowerCase().indexOf(filter) > -1) {
+                    tr[i].style.display = "";
+                    visibleCount++;
+                } else {
+                    tr[i].style.display = "none";
+                }
+            }
+
+            // Magpapakita ng error na "Walang nahanap" kapag 0 ang result
+            const noResults = document.getElementById("noResults");
+            if (visibleCount === 0 && filter !== "") {
+                noResults.style.display = "block";
+            } else {
+                noResults.style.display = "none";
+            }
+        }
+    </script>
+</body>
+</html>
